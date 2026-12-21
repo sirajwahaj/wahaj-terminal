@@ -32,7 +32,7 @@ p10k configure   customize prompt'
 }
 
 if [[ -r ~/.p10k.zsh ]]; then
-  source ~/.p10k.zsh
+  [[ -n $POWERLEVEL9K_MODE ]] || source ~/.p10k.zsh
 else
   typeset -g POWERLEVEL9K_MODE=compatible
   [[ -n $MSYSTEM ]] && typeset -g POWERLEVEL9K_MODE=nerdfont-complete
