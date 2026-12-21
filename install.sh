@@ -70,7 +70,7 @@ fi
 append_once "$HOME/.zshrc" prompt <<'EOF'
 [[ -r ~/.local/wahaj-terminal/terminal.zsh ]] && source ~/.local/wahaj-terminal/terminal.zsh
 EOF
-zsh -ic '(( $+functions[p10k] && $+functions[_zsh_highlight] && $+functions[_zsh_autosuggest_start] )) || exit 1'
+XDG_CACHE_HOME="$base/smoke-cache" zsh -ic '(( $+functions[p10k] && $+functions[_zsh_highlight] && $+functions[_zsh_autosuggest_start] )) || exit 1'
 if $win; then
   append_once "$HOME/.bashrc" launch <<'EOF'
 export PATH="$HOME/.local/wahaj-terminal/runtime/usr/bin:$PATH"
