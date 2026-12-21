@@ -8,7 +8,7 @@ A two-line Powerlevel10k prompt with Git status, command timing, Python environm
 irm https://raw.githubusercontent.com/sirajwahaj/wahaj-terminal/main/install.ps1 | iex
 ```
 
-Open a new Git Bash window. First startup builds a completion cache; allow a minute. Requires x64 Git for Windows (installed via winget if missing) and Windows tar with Zstandard support. Zsh 5.9 and EnvyCodeR are SHA-256 checked, installed per user, and kept separate from Git's DLLs. If icons look wrong, sign out and back in and select EnvyCodeR Nerd Font Mono. Existing Mintty font settings and other terminal defaults are preserved.
+Open a new Git Bash window. Setup builds the initial completion cache before you open a new window. Requires x64 Git for Windows (installed via winget if missing) and Windows tar with Zstandard support. Zsh 5.9 and EnvyCodeR are SHA-256 checked, installed per user, and kept separate from Git's DLLs. If icons look wrong, sign out and back in and select EnvyCodeR Nerd Font Mono. Existing Mintty font settings and other terminal defaults are preserved.
 
 ## Existing Git Bash, macOS or Linux
 
@@ -22,6 +22,8 @@ These commands execute code from main and clone missing dependencies from upstre
 
 ## Shortcuts
 
+Type **`help`** for the full guide with an example for every shortcut. Use `help copy`, `help keys`, `help git` or `help tools` to see just one section.
+
 | Key or command | Action |
 | --- | --- |
 | Ctrl+Space | Accept suggestion |
@@ -31,7 +33,7 @@ These commands execute code from main and clone missing dependencies from upstre
 | gstat / glog | Changes / recent commit graph |
 | rootdir | Jump to repository root |
 | mkcd "new folder" | Create a directory and enter it |
-| terminal-help | Show shortcuts |
+| help or terminal-help | Show shortcuts with examples |
 | p10k configure | Design your own prompt |
 
 ## Copy without selecting terminal output
@@ -60,7 +62,7 @@ Git Bash uses /dev/clipboard. Linux desktop setup checks for wl-clipboard on Way
 
 ## Customize, update or undo
 
-Put private settings in ~/.wahaj.local.zsh. Existing ~/.p10k.zsh takes priority. An older exec zsh in .bashrc takes precedence over the new launch hook.
+Put private settings in ~/.wahaj.local.zsh. On Windows, the managed profile loads only the Oh My Zsh components it uses, caches completions, and reads the Git branch directly instead of starting gitstatusd. Use `gstat` for changed files. It keeps your Powerlevel10k colors and uses a compact segment list. Override segments in ~/.wahaj.local.zsh. A pre-existing full Oh My Zsh session keeps its own loader. An older exec zsh in .bashrc takes precedence over the new launch hook.
 
 Rerun setup to refresh the managed prompt without resetting existing plugin checkouts. Setup checks the theme and plugins before enabling automatic launch.
 

@@ -52,7 +52,7 @@ clone romkatv/powerlevel10k "$omz/custom/themes/powerlevel10k" powerlevel10k.zsh
 for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
   clone "zsh-users/$plugin" "$omz/custom/plugins/$plugin" "$plugin.zsh"
 done
-cp "$src/terminal.zsh" "$src/clipboard.zsh" "$src/capture.pl" "$base/"
+cp "$src/fpath.zsh" "$src/msys.zsh" "$src/help.zsh" "$src/terminal.zsh" "$src/clipboard.zsh" "$src/capture.pl" "$base/"
 backup="$base/backups/$(date +%Y%m%d-%H%M%S)-$$"
 append_once() {
   local file=$1 block=$2
@@ -62,10 +62,18 @@ append_once() {
   { printf '\n# wahaj-terminal: %s\n' "$block"; cat; } >> "$file"
 }
 if $win; then
+  # Migrate only the exact recursive lookup shipped with the first release.
+  old_lookup='  fpath=("$HOME"/.local/wahaj-terminal/runtime/usr/share/zsh/functions/**/*(/N) /usr/local/share/zsh/site-functions /usr/share/zsh/site-functions)'
+  if grep -Fqx '# wahaj-terminal: runtime' "$HOME/.zshenv" 2>/dev/null &&
+     grep -Fqx "$old_lookup" "$HOME/.zshenv"; then
+    mkdir -p "$backup"
+    cp -p "$HOME/.zshenv" "$backup/"
+    awk -v old="$old_lookup" '$0 == old { print "  source \"$HOME/.local/wahaj-terminal/fpath.zsh\""; next } { print }' "$backup/.zshenv" > "$HOME/.zshenv"
+  fi
   append_once "$HOME/.zshenv" runtime <<'EOF'
 if [[ -n $MSYSTEM && $ZSH_VERSION == 5.9 ]]; then
   module_path=("$HOME/.local/wahaj-terminal/runtime/usr/lib/zsh/5.9" $module_path)
-  fpath=("$HOME"/.local/wahaj-terminal/runtime/usr/share/zsh/functions/**/*(/N) /usr/local/share/zsh/site-functions /usr/share/zsh/site-functions)
+  source "$HOME/.local/wahaj-terminal/fpath.zsh"
 fi
 EOF
   if [[ ! -f "$HOME/.minttyrc" ]] || ! grep -q '^Font=' "$HOME/.minttyrc"; then
@@ -85,7 +93,7 @@ fi
 append_once "$HOME/.zshrc" prompt <<'EOF'
 [[ -r ~/.local/wahaj-terminal/terminal.zsh ]] && source ~/.local/wahaj-terminal/terminal.zsh
 EOF
-XDG_CACHE_HOME="$base/smoke-cache" zsh -ic '(( $+functions[p10k] && $+functions[_zsh_highlight] && $+functions[_zsh_autosuggest_start] )) || exit 1'
+XDG_CACHE_HOME="$base/smoke-cache" zsh -ic '(( $+functions[help] && $+functions[omz] && $+functions[p10k] && $+functions[_zsh_highlight] && $+functions[_zsh_autosuggest_start] )) || exit 1'
 if $win; then
   append_once "$HOME/.bashrc" launch <<'EOF'
 export PATH="$HOME/.local/wahaj-terminal/runtime/usr/bin:$PATH"
@@ -104,4 +112,4 @@ EOF
   fi
 fi
 [[ ! -d "$backup" ]] || echo "Original files: $backup"
-echo 'Ready. Open Git Bash on Windows or run zsh on Unix. Type terminal-help.'
+echo 'Ready. Open Git Bash on Windows or run zsh on Unix. Type help for shortcuts and examples.'

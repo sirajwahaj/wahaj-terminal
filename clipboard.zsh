@@ -3,6 +3,7 @@
 autoload -Uz add-zsh-hook
 # Leave the interrupt signal enabled for programs, not the line editor.
 zmodload zsh/zselect
+zmodload -F zsh/files b:zf_rm b:zf_rmdir
 typeset -g _wt_dir='' _wt_line='' _wt_output=''
 typeset -gi _wt_seq=0
 typeset -g WAHAJ_CAPTURE=${WAHAJ_CAPTURE:-on}
@@ -21,11 +22,17 @@ _wt_finish() {
   return 0
 }
 
+_wt_discard() {
+  [[ -n $_wt_dir ]] || return 0
+  local -a files=("$_wt_dir"/*(N))
+  (( ! $#files )) || zf_rm -f -- "$files[@]"
+}
+
 _wt_clear() {
   _wt_finish
   if [[ -n $_wt_dir && -d $_wt_dir ]]; then
-    command rm -f -- "$_wt_dir"/*(N)
-    command rmdir -- "$_wt_dir" 2>/dev/null
+    _wt_discard
+    zf_rmdir -- "$_wt_dir" 2>/dev/null
   fi
   _wt_dir='' _wt_line='' _wt_output=''
 }
@@ -34,7 +41,7 @@ _wt_begin() {
   emulate -L zsh
   _wt_finish
   _wt_line='' _wt_output=''
-  if [[ -n $_wt_dir ]]; then command rm -f -- "$_wt_dir"/*(N); fi
+  _wt_discard
   [[ $1 != ' '* && $WAHAJ_CAPTURE == on ]] || return 0
   _wt_line=$1
   local -a words
@@ -44,7 +51,7 @@ _wt_begin() {
   case $cmd in
     python*|node) [[ $#words -gt 1 && $1 != *" -i"* ]] || return 0 ;;
     git) [[ $1 != *" add -p"* && $1 != *" rebase -i"* && $1 != *" commit"* ]] || return 0 ;;
-    vim|vi|nvim|nano|emacs|less|more|man|ssh|mosh|sudo|su|tmux|screen|top|htop|fzf|watch|zsh|bash|sh|fish|pwsh|powershell*|ipython|irb|mysql|psql|docker|kubectl|winpty|fg|bg|exec|exit|logout|reset|clear|stty|read|capture-*|terminal-help) return 0 ;;
+    vim|vi|nvim|nano|emacs|less|more|man|ssh|mosh|sudo|su|tmux|screen|top|htop|fzf|watch|zsh|bash|sh|fish|pwsh|powershell*|ipython|irb|mysql|psql|docker|kubectl|winpty|fg|bg|exec|exit|logout|reset|clear|stty|read|capture-*|source|.|reload|p10k|omz) return 0 ;;
   esac
   [[ $1 != *'&' && $1 != *'<<'* && -t 1 && -t 2 ]] || return 0
   (( $+commands[perl] )) && [[ -r $HOME/.local/wahaj-terminal/capture.pl ]] || return 0
