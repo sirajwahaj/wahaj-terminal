@@ -34,6 +34,30 @@ These commands execute code from main and clone missing dependencies from upstre
 | terminal-help | Show shortcuts |
 | p10k configure | Design your own prompt |
 
+## Copy without selecting terminal output
+
+Press these keys **at the Zsh prompt**. Alt can also be sent as Esc followed by the letter. Nothing is re-executed.
+
+| Keys | Result |
+| --- | --- |
+| Ctrl+C | Copy the active Zsh region, otherwise the input line, or the last command if empty |
+| Alt+C | Copy the last command |
+| Alt+O | Copy the last output, including errors |
+| Alt+B | Copy both command and output |
+| Alt+P | Copy the current directory |
+| Alt+E | Load the last command for editing without running it |
+| Ctrl+G | Cancel the input line |
+
+Ctrl+C still interrupts running programs. For mouse-selected scrollback, use your terminal's native copy shortcut (often Ctrl+Shift+C on Linux). Zsh cannot read a terminal emulator's selection. Terminal shortcuts may intercept keys before Zsh receives them.
+
+**Privacy:** Output capture is on by default. Start a command with a space to skip capture, or run `capture-off` to clear and pause it. Resume with `capture-on`. Set `WAHAJ_CAPTURE=off` in ~/.wahaj.local.zsh to start paused. This does not clear your OS clipboard or control other history tools.
+
+The relay streams ordinary foreground output and saves up to 1 MiB in a private temporary directory. It clears the previous result on the next command and cleans up on normal exit; crashes can leave files behind. Captured streams use a pipe, so some programs change colors, buffering, or paging. Editors, interactive shells, sudo, Docker, kubectl and other terminal-sensitive commands bypass output capture. Use a leading space for other tools that require a real TTY. Redirected output is not available.
+
+If an older Git Bash profile sources a cached Powerlevel10k instant prompt and the first output is missing, disable that instant-prompt block on MSYS. The regular theme still works.
+
+Git Bash uses /dev/clipboard. Linux desktop setup checks for wl-clipboard on Wayland or xclip/xsel on X11. WSL can use clip.exe, and macOS uses pbcopy. Headless SSH sessions need access to a clipboard backend.
+
 ## Customize, update or undo
 
 Put private settings in ~/.wahaj.local.zsh. Existing ~/.p10k.zsh takes priority. An older exec zsh in .bashrc takes precedence over the new launch hook.

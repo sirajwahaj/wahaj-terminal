@@ -17,11 +17,26 @@ case "$(uname -s)" in
     export PATH="$base/runtime/usr/bin:$PATH"
     ;;
   Linux*)
-    if ! command -v zsh >/dev/null; then
-      if command -v apt-get >/dev/null; then sudo apt-get update && sudo apt-get install -y zsh
-      elif command -v dnf >/dev/null; then sudo dnf install -y zsh
-      elif command -v pacman >/dev/null; then sudo pacman -S --needed --noconfirm zsh
-      else echo 'Install zsh first.' >&2; exit 1; fi
+    packages=()
+    for tool in zsh perl; do
+      command -v "$tool" >/dev/null || packages+=("$tool")
+    done
+    if ! command -v clip.exe >/dev/null; then
+      if [[ -n ${WAYLAND_DISPLAY:-} ]] && ! command -v wl-copy >/dev/null; then
+        packages+=(wl-clipboard)
+      elif [[ -n ${DISPLAY:-} ]] && ! command -v xclip >/dev/null && ! command -v xsel >/dev/null; then
+        packages+=(xclip)
+      fi
+    fi
+    if (( ${#packages[@]} )); then
+      elevate=()
+      if (( EUID != 0 )); then elevate=(sudo); fi
+      if command -v apt-get >/dev/null; then
+        "${elevate[@]}" apt-get update
+        "${elevate[@]}" apt-get install -y "${packages[@]}"
+      elif command -v dnf >/dev/null; then "${elevate[@]}" dnf install -y "${packages[@]}"
+      elif command -v pacman >/dev/null; then "${elevate[@]}" pacman -S --needed --noconfirm "${packages[@]}"
+      else echo "Install these packages first: ${packages[*]}" >&2; exit 1; fi
     fi ;;
   Darwin*) ;;
   *) echo 'Unsupported platform' >&2; exit 1 ;;
@@ -37,7 +52,7 @@ clone romkatv/powerlevel10k "$omz/custom/themes/powerlevel10k" powerlevel10k.zsh
 for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
   clone "zsh-users/$plugin" "$omz/custom/plugins/$plugin" "$plugin.zsh"
 done
-cp "$src/terminal.zsh" "$base/terminal.zsh"
+cp "$src/terminal.zsh" "$src/clipboard.zsh" "$src/capture.pl" "$base/"
 backup="$base/backups/$(date +%Y%m%d-%H%M%S)-$$"
 append_once() {
   local file=$1 block=$2

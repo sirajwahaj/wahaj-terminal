@@ -28,6 +28,11 @@ function terminal-help {
 Ctrl+R      search history        Tab      completion menu
 gstat       branch and changes    glog     recent commit graph
 rootdir     repository root       mkcd     create and enter directory
+Ctrl+C      copy input/selection   Ctrl+G   cancel input
+Alt+C       last command           Alt+O    last output
+Alt+B       command + output       Alt+P    directory path
+Alt+E       edit last command      Ctrl+C   interrupt running program
+capture-off / capture-on   pause or resume output capture
 p10k configure   customize prompt'
 }
 
@@ -52,4 +57,5 @@ else
   typeset -g POWERLEVEL9K_PROMPT_CHAR_ERROR_VIINS_CONTENT_EXPANSION='❯'
   p10k reload
 fi
+source "$HOME/.local/wahaj-terminal/clipboard.zsh"
 [[ ! -r ~/.wahaj.local.zsh ]] || source ~/.wahaj.local.zsh
